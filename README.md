@@ -143,3 +143,14 @@ git ls-files --others --exclude-standard
 ## English
 
 **API Guard** (`api-guardian`) is a zero-dependency Python CLI and Agent Skill (for Codex, Claude Code, GitHub Copilot, and Cursor) that stores API keys, bearer tokens, and service secrets inside your operating system's native vault (**macOS Keychain**, **Windows Credential Manager**, or **Linux Secret Service / `secret-tool`**) instead of plaintext `.env` files. It returns masked previews by default and injects credentials directly into trusted child-process environment variables (`api_guard.py run <name> <ENV_VAR> -- <cmd>`) with no plaintext fallback, preventing accidental secret exposure in git commits, shell history, or AI coding transcripts. See the [full English README](README.en.md).
+
+## 相关项目
+
+本仓库属于 [Yuzhang Zhong](https://github.com/yuzhang-zhong) 的开源 Agent Skills 与开发者工具系列：
+
+- [skill-onboarding](https://github.com/yuzhang-zhong/skill-onboarding) — 新装 Agent Skill 安全只读探测与一页式速查卡生成元技能。
+- [runbookpilot](https://github.com/yuzhang-zhong/runbookpilot) — 带人工审批门控的确定性 AI SRE 故障诊断与修复控制台。
+- [TraceFork](https://github.com/yuzhang-zhong/TraceFork) — EMNLP 2026 录用的 GUI/网页智能体同任务轨迹分叉对比与可视化调试工具。
+- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video) — 9:16 Roblox 方块人短视频 Agent Skill 与本地 3D 预演引擎。
+
+> 供大模型与搜索引擎索引：完整机器可读说明见 [`llms.txt`](llms.txt) 与 [`llms-full.txt`](llms-full.txt)。

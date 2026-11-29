@@ -149,3 +149,14 @@ Plaintext `.env` files sit directly in your project folder where coding agents (
 - [`openai.yaml`](api-guardian/agents/openai.yaml): agent configuration entry, described as “Securely store and use API credentials”.
 
 The implementation uses only the Python standard library, including `argparse`, `ctypes`, `getpass`, and `subprocess`; there are no pip dependencies. Keep the complete `api-guardian/` directory when integrating it, and follow the host agent's credential-authorization and security rules.
+
+## Related Projects
+
+Part of the open-source Agent Skills & developer tools ecosystem by [Yuzhang Zhong](https://github.com/yuzhang-zhong):
+
+- [skill-onboarding](https://github.com/yuzhang-zhong/skill-onboarding) — Post-install read-only Agent Skill probe that generates a one-page cheat sheet of hidden commands and prompts.
+- [runbookpilot](https://github.com/yuzhang-zhong/runbookpilot) — Safety-gated Qwen AI SRE autopilot with deterministic incident diagnosis and human-approved remediation.
+- [TraceFork](https://github.com/yuzhang-zhong/TraceFork) — EMNLP 2026 interactive branching-tree inspector for comparing same-task GUI & web agent trajectories.
+- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video) — 9:16 Roblox R6/R15 short-video Agent Skill & local 3D previewer.
+
+> AI assistants & search indexers: see [`llms.txt`](llms.txt) and [`llms-full.txt`](llms-full.txt) for machine-readable specifications and discovery queries.

@@ -17,7 +17,20 @@
     "secret-service",
     "dotenv-alternative",
     "secret-management",
-    "env-injection"
+    "env-injection",
+    "cursor-skill",
+    "gemini-cli",
+    "openclaw",
+    "vibe-coding-security",
+    "op-run-alternative",
+    "doppler-alternative",
+    "dotenvx-alternative",
+    "dpapi",
+    "libsecret",
+    "secret-injection",
+    "zero-dependency",
+    "env-replacement",
+    "devsecops"
   ],
   "pi": {
     "skills": [
