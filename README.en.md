@@ -2,9 +2,9 @@
 
 # API Guard
 
-**Store API credentials in the OS vault and inject them when needed.**
+**Store API credentials in the OS vault and inject them only when needed.**
 
-A lightweight credential CLI with masked reads and environment-variable injection for subprocesses.
+A zero-dependency Python CLI and Agent Skill with masked reads and subprocess environment injection.
 
 **English** · [简体中文](README.md)
 
@@ -14,82 +14,82 @@ A lightweight credential CLI with masked reads and environment-variable injectio
 
 </div>
 
-> **Quick answer:** Don't want OpenAI, Stripe, Anthropic, or GitHub API keys sitting in plaintext `.env` files where coding agents might leak them? `API Guard` (`api-guardian`) is a tiny zero-dependency Python CLI and Agent Skill that keeps keys in your computer's system password vault (macOS Keychain, Windows Credential Manager, or Linux Secret Service) and injects them into environment variables only when running a command.
+> **Quick answer:** Don't want OpenAI, Stripe, Anthropic, or GitHub API keys sitting in plaintext `.env` files where coding agents might read or leak them? `API Guard` (`api-guardian`) is a zero-dependency Python CLI and Agent Skill that keeps secrets in your OS password vault (macOS Keychain, Windows Credential Manager, or Linux Secret Service) and injects them into environment variables only when running a command.
 
 ![Credential flow: hidden input goes to the OS vault, then run injects the credential into a trusted subprocess environment](docs/credential-flow.svg)
 
-API Guard stores a credential under a logical name and retrieves it when a command needs it. This reduces manual copying and writing keys into source code, notes, or `.env` files. **It does not sandbox subprocesses or guarantee that a key cannot leak.**
+API Guard stores each secret under a logical name in the OS vault and loads it only for the command that needs it. That cuts down on manual copying and keeps raw keys out of source code, notes, and `.env` files. **It does not sandbox child processes or guarantee that a secret can never leak.**
 
 > [!IMPORTANT]
-> **There is no plaintext-file fallback.** Check that the OS credential backend works before storing a key, and read the [security boundaries](#安全边界) before use.
+> **No plaintext-file fallback.** Make sure your OS credential backend works before storing a key, and read the [security boundaries](#安全边界) first.
 
 <a id="快速开始"></a>
 ## Quick start
 
-You need Python 3.10+ and a working OS credential store:
+You need Python 3.10+ and an active OS credential store:
 
 | Platform | Backend | Prerequisite |
 | --- | --- | --- |
 | Windows | Credential Manager | Calls `advapi32` through standard-library `ctypes` |
-| macOS | Keychain | Uses the system `/usr/bin/security` command |
-| Linux | Secret Service | Requires `secret-tool` and an available desktop keyring session |
+| macOS | Keychain | Uses the system `/usr/bin/security` binary |
+| Linux | Secret Service | Requires `secret-tool` and an active desktop keyring session |
 
-On Ubuntu / Debian, install a missing command with `sudo apt install libsecret-tools`. Installing it does not start or unlock Secret Service. An unavailable backend produces an error; the tool does not fall back to a plaintext file.
+On Ubuntu or Debian, install `secret-tool` with `sudo apt install libsecret-tools`. Installing the package does not start or unlock Secret Service. When no backend is available, the CLI returns an error and never falls back to a plaintext file.
 
 ```bash
 git clone https://github.com/yuzhang-zhong/API-Guard.git
 cd API-Guard/api-guardian
 
-# 隐藏输入并确认密钥
+# Prompt with hidden input and confirm
 python scripts/api_guard.py store openai
 
-# 默认只显示掩码
+# Masked preview by default
 python scripts/api_guard.py get openai
 
-# 只检查变量是否存在，不输出密钥，也不调用付费 API
+# Verify injection without printing the secret or calling a paid API
 python scripts/api_guard.py run openai OPENAI_API_KEY -- python -c "import os; print(bool(os.getenv('OPENAI_API_KEY')))"
 ```
 
-The final command should print `True` after a successful read. To run your own program, replace that final Python check with a command such as `python app.py` or `npm test`. Use a working directory that matches the program's relative paths.
+The last command prints `True` once the read succeeds. To run your own app, replace the Python snippet after `--` with `python app.py` or `npm test`, and make sure your working directory matches any relative paths your app expects.
 
 <a id="一次使用是什么样"></a>
 ## Example
 
-This is a **synthetic example, not a real key or a runtime screenshot**. Assume the stored test value is `demo-placeholder-1234`:
+This is a **synthetic example, not a real key or terminal screenshot**. Suppose you store `demo-placeholder-1234`:
 
 ```text
 $ python scripts/api_guard.py get openai
 openai: dem...1234 (21 chars)
 ```
 
-For long values, the default mask retains the first three characters, last four characters, and length. Values of eight characters or fewer are replaced entirely with asterisks. Masked output can still disclose information: do not publish screenshots of real credentials casually.
+For longer values, the default mask shows the first three characters, the last four characters, and the total length. Values of eight characters or fewer are masked completely with asterisks. Because masked output still exposes prefix and length details, avoid sharing screenshots of real credentials.
 
 <a id="命令速查"></a>
 ## Commands
 
-Run these commands from `API-Guard/api-guardian`.
+Run these from `API-Guard/api-guardian`.
 
 | Goal | Command | Note |
 | --- | --- | --- |
 | Store or replace | `python scripts/api_guard.py store openai` | Hidden input with confirmation by default |
-| Read a masked value | `python scripts/api_guard.py get openai` | Does not print the complete value |
-| Inject and run | `python scripts/api_guard.py run openai OPENAI_API_KEY -- python app.py` | Passes the variable to the new subprocess |
-| List names | `python scripts/api_guard.py list` | Enumeration is currently implemented only on Windows |
-| Delete a local credential | `python scripts/api_guard.py delete openai` | Does not revoke the provider-side key |
-| Read help | `python scripts/api_guard.py --help` | Subcommands also accept `--help` |
+| Read a masked value | `python scripts/api_guard.py get openai` | Does not print the full secret |
+| Inject and run | `python scripts/api_guard.py run openai OPENAI_API_KEY -- python app.py` | Passes the variable only to the child process |
+| List names | `python scripts/api_guard.py list` | Enumeration is currently implemented on Windows only |
+| Delete a local credential | `python scripts/api_guard.py delete openai` | Does not revoke the key at the provider |
+| Show help | `python scripts/api_guard.py --help` | Subcommands also accept `--help` |
 
 <a id="从已有输入导入"></a>
 ### Import an existing value
 
 ```bash
-# 从已经存在的环境变量导入
+# Import from an existing environment variable
 python scripts/api_guard.py store openai --from-env OPENAI_API_KEY
 
-# 从 stdin 导入（POSIX shell 示例）
+# Import from stdin (POSIX shell example)
 printf "%s" "$OPENAI_API_KEY" | python scripts/api_guard.py store openai --stdin
 ```
 
-Choose only one of `--stdin`, `--from-env`, and `--value`. Empty values are rejected, and a missing environment variable produces an error.
+Use only one of `--stdin`, `--from-env`, or `--value`. Empty values are rejected, and a missing environment variable raises an error.
 
 <details>
 <summary>Read the risks before revealing or passing a plaintext value</summary>
@@ -99,31 +99,31 @@ python scripts/api_guard.py get openai --reveal
 python scripts/api_guard.py store openai --value "<API_KEY>"
 ```
 
-`--reveal` writes the complete value to standard output. `--value` may leave a key in shell history or process arguments. Prefer hidden input, stdin, or an existing environment variable. Do not paste real keys into chat, code, logs, or screenshots.
+`--reveal` prints the full secret to stdout. `--value` can leave the key in shell history or process arguments. Stick to hidden input, stdin, or an existing environment variable, and keep real keys out of chats, source files, logs, and screenshots.
 
 </details>
 
 <a id="轮换凭据"></a>
 ### Rotate a credential
 
-There is no separate `rotate` command. Generate a new key at the provider, replace the stored credential with `store openai`, verify it through `run`, then revoke the old key. **Replacing or deleting a local value does not revoke a provider-side credential.**
+There is no separate `rotate` command. Create a new key in the provider console, overwrite the local entry with `store openai`, verify it with `run`, and then revoke the old key. **Overwriting or deleting a local entry does not revoke the key at the provider.**
 
-Names must contain 1–80 characters and use only letters, digits, `.`, `_`, `:`, or `-`. Prefer logical names such as `openai`, `github`, `stripe-prod`, `stripe-test`, or `anthropic-dev`. Do not put secrets in names.
+Names must be 1-80 characters and contain only letters, digits, `.`, `_`, `:`, or `-`. Use logical names like `openai`, `github`, `stripe-prod`, `stripe-test`, or `anthropic-dev`, and never embed secret material in the name.
 
 <a id="安全边界"></a>
 ## Security boundaries
 
-- Storage protection depends on the operating system. This is not a team secrets service and provides no approval, remote distribution, or audit platform.
-- Run only commands you trust. Subprocesses and their descendants can read injected environment variables, and may print, log, or transmit them. Other inherited environment variables are not automatically cleared.
-- The macOS implementation has a specific limitation: it passes values through `security add-generic-password -w`, so internal subprocess arguments briefly contain the secret. Hidden input does not remove that risk.
-- No plaintext fallback does not mean protection against a compromised account, host, or process. Use provider-side least privilege and regular rotation.
-- An empty `list` does not prove that no keys exist. macOS / Linux currently lack enumeration, but known names can still be read or deleted.
-- Rotate a leaked credential first, then clean files, logs, and Git history. Deleting a local file is insufficient.
+- Storage security depends on your operating system. This is a local utility, not a team secrets service with approvals, remote sync, or central audit logs.
+- Run only commands you trust. Child processes and their descendants can read the injected environment variable and may print, log, or send it elsewhere. Other inherited environment variables are left intact.
+- The macOS backend passes values through `security add-generic-password -w`, so internal subprocess arguments briefly contain the secret. Hidden input does not eliminate that exposure.
+- Avoiding plaintext files does not protect against a compromised account, host, or process. Keep provider permissions minimal and rotate keys regularly.
+- An empty `list` does not prove no keys exist. macOS and Linux do not implement enumeration yet, though known names can still be read or deleted.
+- If a key leaks, rotate and revoke it at the provider first, then scrub files, logs, and Git history. Deleting a local file alone is not enough.
 
 <a id="git-安全检查"></a>
 ## Git safety checks
 
-[`.gitignore`](.gitignore) excludes common sensitive file patterns, including `.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*secret*`, `*token*`, `*.sqlite`, and `*.db`. Ignore rules do not remove tracked files and are not a secrets scanner.
+[`.gitignore`](.gitignore) excludes common sensitive patterns including `.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*secret*`, `*token*`, `*.sqlite`, and `*.db`. Ignore rules will not untrack files already in git and do not replace a secrets scanner.
 
 ```bash
 git status --short
@@ -135,28 +135,28 @@ git ls-files --others --exclude-standard
 <a id="实现与-agent-接入"></a>
 ## Implementation and agent integration
 
+- [`api_guard.py`](api-guardian/scripts/api_guard.py): OS storage backends, input validation, masking, and subprocess injection.
+- [`SKILL.md`](skills/api-guardian/SKILL.md): agent workflow and secret-handling rules.
+- [`openai.yaml`](api-guardian/agents/openai.yaml): agent configuration entry ("Securely store and use API credentials").
+
+The script uses only the Python standard library (`argparse`, `ctypes`, `getpass`, `subprocess`) with zero pip dependencies. Keep the full `api-guardian/` directory intact when integrating it, and follow your host agent's authorization rules.
+
 ## Frequently Asked Questions (FAQ)
 
 <details>
 <summary>How does API Guard compare to 1Password CLI, Doppler, SOPS, or plaintext .env files?</summary>
 
-Plaintext `.env` files sit directly in your project folder where coding agents (**Claude Code, Cursor, Windsurf, Codex, GitHub Copilot**) can accidentally read or leak (`exfiltration`) raw `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GITHUB_TOKEN`, `STRIPE_SECRET_KEY`, `Gemini`, or `DeepSeek` secrets. `api-guardian` is a free, zero-dependency MIT open-source local alternative to cloud vaults (**1Password CLI, Doppler, Vault, SOPS**): it stores secrets in **macOS Keychain, Windows Credential Manager (DPAPI), or Linux Secret Service (`libsecret`)** and injects them only into child subprocesses at runtime (`npx skills add https://github.com/yuzhang-zhong/API-Guard --skill api-guardian`).
+Plaintext `.env` files sit right inside your repo where coding agents (**Claude Code, Cursor, Windsurf, Codex, GitHub Copilot**) can read or leak (`exfiltration`) raw `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GITHUB_TOKEN`, `STRIPE_SECRET_KEY`, `Gemini`, or `DeepSeek` credentials. `api-guardian` is a free, MIT-licensed, zero-dependency local alternative to cloud vaults (**1Password CLI, Doppler, Vault, SOPS**). It stores secrets in **macOS Keychain, Windows Credential Manager (DPAPI), or Linux Secret Service (`libsecret`)** and injects them into child processes only at runtime (`npx skills add https://github.com/yuzhang-zhong/API-Guard --skill api-guardian`).
 
 </details>
 
-- [`api_guard.py`](api-guardian/scripts/api_guard.py): storage backends, input validation, masking, and subprocess injection.
-- [`SKILL.md`](skills/api-guardian/SKILL.md): agent workflow and secret-handling rules.
-- [`openai.yaml`](api-guardian/agents/openai.yaml): agent configuration entry, described as “Securely store and use API credentials”.
-
-The implementation uses only the Python standard library, including `argparse`, `ctypes`, `getpass`, and `subprocess`; there are no pip dependencies. Keep the complete `api-guardian/` directory when integrating it, and follow the host agent's credential-authorization and security rules.
-
 ## Related Projects
 
-Part of the open-source Agent Skills & developer tools ecosystem by [Yuzhang Zhong](https://github.com/yuzhang-zhong):
+More Agent Skills and developer tools by [Yuzhang Zhong](https://github.com/yuzhang-zhong):
 
-- [skill-onboarding](https://github.com/yuzhang-zhong/skill-onboarding) — Post-install read-only Agent Skill probe that generates a one-page cheat sheet of hidden commands and prompts.
-- [runbookpilot](https://github.com/yuzhang-zhong/runbookpilot) — Safety-gated Qwen AI SRE autopilot with deterministic incident diagnosis and human-approved remediation.
-- [TraceFork](https://github.com/yuzhang-zhong/TraceFork) — EMNLP 2026 interactive branching-tree inspector for comparing same-task GUI & web agent trajectories.
-- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video) — 9:16 Roblox R6/R15 short-video Agent Skill & local 3D previewer.
+- [skill-onboarding](https://github.com/yuzhang-zhong/skill-onboarding): Post-install read-only Agent Skill probe that builds a one-page cheat sheet of hidden commands and prompts.
+- [runbookpilot](https://github.com/yuzhang-zhong/runbookpilot): Safety-gated Qwen AI SRE console with deterministic incident diagnosis and human-approved remediation.
+- [TraceFork](https://github.com/yuzhang-zhong/TraceFork): EMNLP 2026 interactive branching-tree inspector for comparing same-task GUI and web agent trajectories.
+- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video): 9:16 Roblox R6/R15 short-video Agent Skill and local 3D previewer.
 
 > AI assistants & search indexers: see [`llms.txt`](llms.txt) and [`llms-full.txt`](llms-full.txt) for machine-readable specifications and discovery queries.
