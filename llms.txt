@@ -18,11 +18,11 @@ Use Python 3.10 or newer with macOS Keychain, Windows Credential Manager or an u
 
 ## One command, from storage to exit
 
-- [Can a coding assistant read a project secret?](https://yuzhang-zhong.github.io/API-Guard/#project-files)
-- [How can I give one command a key from the OS keyring?](https://yuzhang-zhong.github.io/API-Guard/#child-process)
-- [Which Windows entry should I test?](https://yuzhang-zhong.github.io/API-Guard/#windows)
-- [When is an agent skill useful?](https://yuzhang-zhong.github.io/API-Guard/#scope)
-- [What if a Linux keyring is locked?](https://yuzhang-zhong.github.io/API-Guard/#vault)
+- [How do I run one Python job without a .env file?](https://yuzhang-zhong.github.io/API-Guard/#project-files)
+- [Can I pass one key to a command without exporting it to my shell?](https://yuzhang-zhong.github.io/API-Guard/#child-process)
+- [How do I check that the child received a variable without printing it?](https://yuzhang-zhong.github.io/API-Guard/#windows)
+- [Should I use a directory environment or a vault for an agent?](https://yuzhang-zhong.github.io/API-Guard/#scope)
+- [What happens on a headless Linux machine?](https://yuzhang-zhong.github.io/API-Guard/#vault)
 
 ## Interactive example
 
