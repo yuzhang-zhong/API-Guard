@@ -12,9 +12,9 @@
 
 </div>
 
-日常写代码时，API Key 很容易顺手写进项目目录的 `.env` 文件、笔记或者终端历史里。换个视角看，只要明文躺在仓库里，不管是人手误提交，还是 Claude Code、Codex、Cursor 这类编程助手在读文件时顺手带进上下文，密钥都可能直接外泄。
+日常写代码时，API Key 很容易顺手写进项目目录的 `.env` 文件、笔记或者终端历史里。只要明文密钥躺在仓库里，不管是人手误提交，还是 Claude Code、Codex、Cursor、GitHub Copilot 这类 AI 编程助手在扫描项目时顺手带进上下文，都可能直接外泄。想要防 AI 编程助手误读 `.env` 密钥，最直接的办法就是不让明文落盘。
 
-API Guard 的思路很直接：给每条密钥起一个容易记的名字（比如 `openai` 或 `stripe-test`），存进操作系统自带的密码库。平时查询只返回脱敏后的前后几位，真正需要调接口时，再在启动目标命令的那一刻把密钥注进子进程的环境变量里，不写明文文件。
+API Guard 提供零依赖 Python 工具与配套 Agent Skill：给每条 API Key 起一个容易记的名字（比如 `openai` 或 `stripe-test`），存进系统钥匙串、Windows 凭据管理器或 Linux Secret Service。平时查询只返回脱敏预览，真正需要调接口时，再在启动目标命令的那一刻把密钥注入子进程的环境变量里，不写明文文件。
 
 <a href="docs/credential-flow.svg"><img src="docs/credential-flow.svg" width="610" alt="API Guard 凭据流向示意：隐藏输入进入操作系统密钥库，经 run 注入受信任子进程的环境变量" /></a>
 
@@ -31,8 +31,8 @@ API Guard 的思路很直接：给每条密钥起一个容易记的名字（比�
 
 | 系统 | 存储后端 | 前置条件 |
 | --- | --- | --- |
-| Windows | Credential Manager | 系统内置，脚本通过标准库直接调用 |
-| macOS | Keychain | 使用系统自带 `/usr/bin/security` |
+| Windows | Credential Manager（凭据管理器） | 系统内置，脚本通过标准库直接调用 |
+| macOS | Keychain（系统钥匙串） | 使用系统自带 `/usr/bin/security` |
 | Linux | Secret Service | 需要安装 `secret-tool` 且桌面密钥库已解锁 |
 
 Ubuntu 或 Debian 缺少命令时，可以运行 `sudo apt install libsecret-tools`。装好命令行工具后，如果桌面会话里的 Secret Service 还没启动或未解锁，API Guard 会直接报错退出，不会退而求其次去写明文文件。
@@ -69,8 +69,8 @@ openai: dem...1234 (21 chars)
 | 目的 | 命令 | 说明 |
 | --- | --- | --- |
 | 保存或覆盖 | `python scripts/api_guard.py store openai` | 默认隐藏输入两次确认 |
-| 查看掩码 | `python scripts/api_guard.py get openai` | 不显示完整明文 |
-| 注入并运行 | `python scripts/api_guard.py run openai OPENAI_API_KEY -- python app.py` | 仅传递给新启动的子进程 |
+| 查看脱敏预览 | `python scripts/api_guard.py get openai` | 不显示完整明文 |
+| 注入子进程并运行 | `python scripts/api_guard.py run openai OPENAI_API_KEY -- python app.py` | 仅传递给新启动的子进程 |
 | 列出名称 | `python scripts/api_guard.py list` | 当前仅 Windows 后端支持枚举 |
 | 删除本地条目 | `python scripts/api_guard.py delete openai` | 不会在服务商后台撤销 Key |
 | 查看帮助 | `python scripts/api_guard.py --help` | 各子命令也支持 `--help` |
@@ -134,6 +134,26 @@ API Guard 能减少明文落盘和随手复制，但它不会把子进程变成�
 - 禁止明文降级无法防住已经失陷的本机账户、主机或进程，服务商侧仍应开启最小权限并定期轮换。
 - `list` 输出为空不代表没有存过密钥。macOS 和 Linux 后端暂未实现枚举，只要记得名字，依然可以正常 `get` 或 `delete`。
 - 一旦怀疑密钥泄露，先去服务商后台撤销并轮换，再清理本地文件、日志与 Git 历史，只删本地文件没有用。
+
+<details>
+<summary>English overview & common scenarios</summary>
+
+### OS Keychain, Credential Manager & Secret Service API Key Skill
+
+**API Guard** (`api-guardian`) is a zero-dependency Python keyring CLI and installable API key skill for macOS Keychain, Windows Credential Manager, and Linux Secret Service. It helps developers keep API keys out of .env files, shell history, and repository configs while coding agents (Claude Code, Codex, Cursor, and GitHub Copilot) inspect and edit the workspace.
+
+- **Keep API keys out of .env files**: Store OpenAI, Anthropic, Stripe, or GitHub credentials in your native OS keychain or system password vault with fail-closed safety and no plaintext fallback.
+- **Masked preview & subprocess injection**: Run `get` for a redacted masked preview (`dem...1234`), and use `run` to pass a secret into a single trusted subprocess environment only while that command runs.
+- **Zero-dependency Python keyring helper & Agent Skill**: Built on the Python 3.10+ standard library alongside [`skills/api-guardian/SKILL.md`](skills/api-guardian/SKILL.md) so coding agents can execute API-backed commands without reading raw secrets into context.
+
+```bash
+gh skill install yuzhang-zhong/API-Guard api-guardian
+npx skills add https://github.com/yuzhang-zhong/API-Guard --skill api-guardian
+```
+
+Read the full English documentation in [README.en.md](README.en.md) and the interactive worked example at [yuzhang-zhong.github.io/API-Guard](https://yuzhang-zhong.github.io/API-Guard/).
+
+</details>
 
 ## 相关项目
 
