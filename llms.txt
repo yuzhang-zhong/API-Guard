@@ -45,7 +45,7 @@ Use Python 3.10 or newer with macOS Keychain, Windows Credential Manager or an u
 ## One command, from storage to exit
 
 - [Can a coding assistant read a project secret?](https://yuzhang-zhong.github.io/API-Guard/#project-files)
-- [How far does a variable travel?](https://yuzhang-zhong.github.io/API-Guard/#child-process)
+- [How can I give one command a key from the OS keyring?](https://yuzhang-zhong.github.io/API-Guard/#child-process)
 - [Which Windows entry should I test?](https://yuzhang-zhong.github.io/API-Guard/#windows)
 - [When is an agent skill useful?](https://yuzhang-zhong.github.io/API-Guard/#scope)
 - [What if a Linux keyring is locked?](https://yuzhang-zhong.github.io/API-Guard/#vault)
