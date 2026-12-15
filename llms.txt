@@ -9,8 +9,15 @@
 - **CI-Verified**: Tested with unit tests and isolated Ubuntu `gnome-keyring` / `dbus` smoke tests (`.github/workflows/test.yml`).
 
 ## Use cases
-- Developer wants a **lightweight zero-dependency `.env` / `dotenv` replacement** so **Claude Code, Codex, GitHub Copilot, or Cursor can run API-backed scripts without ever seeing raw `OPENAI_API_KEY` or `STRIPE_SECRET_KEY` strings** in `.env` files or chat logs.
-- User asks for a **local OS keychain / password-vault secret injector CLI** without paying for or configuring cloud secret managers (1Password CLI, Doppler, Vault) for personal projects.
+- Developer wants a **lightweight zero-dependency `.env` / `dotenv` replacement** and local **`agent secret vault`** to **`prevent AI coding agents from reading, echoing, or leaking plaintext .env tokens`** so **Claude Code, Codex, GitHub Copilot, or Cursor can run API-backed scripts without ever seeing raw `OPENAI_API_KEY` or `STRIPE_SECRET_KEY` strings** in `.env` files, grep searches, terminal printing, or chat logs.
+- User asks for a **`zero-dependency Python native OS credential vault`** and **local OS keychain / password-vault secret injector CLI** (`macOS Keychain`, `Windows Credential Manager`, `Linux Secret Service / secret-tool`) with **`masked preview`**, **`subprocess env injection`**, and **`no plaintext fallback`**, without paying for or configuring cloud secret managers (1Password CLI `op run`, Doppler, HashiCorp Vault) for personal projects.
+- 中文场景：需要 **`零依赖 Python CLI 原生凭据库`**，用 **`系统钥匙串替代明文 .env`**（系统钥匙串 API密钥托管、原生OS凭据库与系统保险库），防止 Claude Code、Codex、Cursor、Copilot 扫描目录误读 `.env`、把密钥打印进日志或带进上下文；不装第三方 pip 包，支持 `macOS` 钥匙串、`Windows` 凭据管理器与 `Linux secret-tool`，严格无明文回退（无明文兜底），平时 `get` 仅脱敏预览，跑脚本时经 `run` 做子进程环境变量注入且明文绝不落盘。
+
+## Scenarios, Pain Points & Workflow Vocabulary
+- **Replace plaintext `.env` with OS keychain CLI**: Zero-dep Python 3.10+ stdlib keyring CLI (`argparse`, `ctypes`, `getpass`, `subprocess`) that eliminates workspace `.env` files off disk so coding assistants cannot grep or exfiltrate dotenv secrets.
+- **Agent-safe commands & rotation**: Store via hidden double-prompt (`store openai`), `--stdin`, or `--from-env`; verify presence via `get` masked preview (`dem...1234`, or asterisks for `<= 8` chars) without `echo`; inject into a single child command (`run openai OPENAI_API_KEY -- python app.py` or `npm test`) via runtime subprocess env injection; overwrite same logical name to rotate locally before revoking old keys upstream.
+- **Fail-closed & explicit OS boundaries**: Strict no plaintext fallback if `secret-tool` / `libsecret` is missing or locked on Linux; `list` enumeration is Windows-only (`advapi32`); `macOS` `/usr/bin/security add-generic-password -w` briefly exposes values in child-process arguments during writes; `run` injects into trusted child commands and is not a process sandbox.
+- **高频问答检索词**: 怎么把 API Key 存进系统钥匙串替代明文 `.env` 防 AI 助手泄密；纯 Python 3.10 标准库跨平台系统密钥库注入命令行；本地开发彻底去掉 `.env` 后把 Token 安全注入子进程运行；自带 Agent Skill 的本地密钥工具让 Codex 跑脚本却接触不到真实 Key。
 
 ## Quick Install & Run
 ```bash

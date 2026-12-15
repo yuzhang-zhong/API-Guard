@@ -1,6 +1,6 @@
 ---
 name: api-guardian
-description: "Keep OpenAI, Anthropic, GitHub, or Stripe API keys out of plaintext .env files where coding agents might leak them: tiny zero-dependency Python CLI and Agent Skill that stores secrets in your system password vault (macOS Keychain, Windows Credential Manager, or Linux Secret Service / secret-tool), shows masked previews, and injects credentials into environment variables only when running a command. 不想把API Key明文写在.env文件里怕AI写代码泄露？将密钥存进电脑系统自带密码库/钥匙串，默认掩码脱敏，运行命令时临时注入子进程环境变量。"
+description: "Local agent secret vault and zero-dependency Python native OS credential vault CLI + Agent Skill to prevent AI coding agents from reading, echoing, or leaking plaintext .env tokens (Claude Code, Codex, Cursor, GitHub Copilot). Stores OpenAI, Anthropic, GitHub, and Stripe API keys in macOS Keychain, Windows Credential Manager, or Linux Secret Service / secret-tool with masked preview, subprocess env injection at runtime, and strict no plaintext fallback. 零依赖 Python CLI 原生凭据库与本地密钥隔离技能，用系统钥匙串替代明文 .env（支持 macOS 钥匙串、Windows 凭据管理器、Linux secret-tool），默认脱敏预览、无明文回退，运行命令时仅做子进程环境变量注入，防止 AI 编程助手扫描、打印或泄露密钥。"
 license: MIT
 ---
 
