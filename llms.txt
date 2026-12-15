@@ -35,8 +35,8 @@ Use Python 3.10 or newer with macOS Keychain, Windows Credential Manager or an u
 
 - [Read the CLI implementation](https://github.com/yuzhang-zhong/API-Guard/blob/220a8cae62df5c1e57c1b837bf871004eebc5075/api-guardian/scripts/api_guard.py)
 - [Check the credential tests](https://github.com/yuzhang-zhong/API-Guard/blob/220a8cae62df5c1e57c1b837bf871004eebc5075/tests/test_api_guard.py)
-- [English guide](https://yuzhang-zhong.github.io/API-Guard/en/)
-- [如何只给一条命令传入 API 密钥，项目里不留 .env？](https://yuzhang-zhong.github.io/API-Guard/)
+- [English guide](https://yuzhang-zhong.github.io/API-Guard/)
+- [如何只给一条命令传入 API 密钥，项目里不留 .env？](https://yuzhang-zhong.github.io/API-Guard/zh/)
 
 ## Full Technical Dossier & Related Projects
 - [Full Machine-Readable Context (`llms-full.txt`)](llms-full.txt)
