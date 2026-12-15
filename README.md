@@ -16,7 +16,7 @@
 
 API Guard 的思路很直接：给每条密钥起一个容易记的名字（比如 `openai` 或 `stripe-test`），存进操作系统自带的密码库。平时查询只返回脱敏后的前后几位，真正需要调接口时，再在启动目标命令的那一刻把密钥注进子进程的环境变量里，不写明文文件。
 
-![API Guard 凭据流向示意：隐藏输入进入操作系统密钥库，经 run 注入受信任子进程的环境变量](docs/credential-flow.svg)
+<a href="docs/credential-flow.svg"><img src="docs/credential-flow.svg" width="610" alt="API Guard 凭据流向示意：隐藏输入进入操作系统密钥库，经 run 注入受信任子进程的环境变量" /></a>
 
 > [!IMPORTANT]
 > 本工具没有明文文件降级方案。开始前请先确认系统自带的密钥库处于可用状态，并读一遍下方的[安全边界](#安全边界)。

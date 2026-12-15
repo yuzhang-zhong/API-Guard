@@ -16,7 +16,7 @@ API keys tend to end up in project `.env` files, scratch notes, or shell history
 
 API Guard gives each credential a simple local name such as `openai` or `stripe-test` and stores it in the password vault built into your operating system. Routine checks return only a masked preview, and `run` injects the real value into a child process environment only for that invocation, without writing plaintext files to disk.
 
-![Credential flow: hidden input goes to the OS vault, then run injects the credential into a trusted subprocess environment](docs/credential-flow.svg)
+<a href="docs/credential-flow.svg"><img src="docs/credential-flow.svg" width="610" alt="Credential flow: hidden input goes to the OS vault, then run injects the credential into a trusted subprocess environment" /></a>
 
 > [!IMPORTANT]
 > There is no plaintext-file fallback. Confirm your OS credential store is available before saving keys, and review the [security boundaries](#security-boundaries).
