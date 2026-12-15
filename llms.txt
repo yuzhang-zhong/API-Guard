@@ -23,3 +23,8 @@ Use Python 3.10 or newer with macOS Keychain, Windows Credential Manager or an u
 - [Which Windows entry should I test?](https://yuzhang-zhong.github.io/API-Guard/#windows)
 - [When is an agent skill useful?](https://yuzhang-zhong.github.io/API-Guard/#scope)
 - [What if a Linux keyring is locked?](https://yuzhang-zhong.github.io/API-Guard/#vault)
+
+## Interactive example
+
+- [One job gets the key.](https://yuzhang-zhong.github.io/API-Guard/#exhibit) Follow a temporary environment variable from the OS keyring to a Python job. This diagram uses a fictional key and never reads your machine.
+- [Source for the example](https://github.com/yuzhang-zhong/API-Guard/blob/364784fb9bd6bbecd857a28348553f3f43567c5e/api-guardian/scripts/api_guard.py)
