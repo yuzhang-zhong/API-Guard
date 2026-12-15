@@ -23,6 +23,8 @@ API Guard 的思路很直接：给每条密钥起一个容易记的名字（比�
 
 [如何只给一条命令传入 API 密钥，项目里不留 .env？](https://yuzhang-zhong.github.io/API-Guard/zh/) 示例只验证子进程能否读到变量，全程无需打印密钥。
 
+[怎样测试 Windows 凭据管理器？](https://yuzhang-zhong.github.io/API-Guard/zh/#windows) 在 api-guardian 目录里用 openai 这个名字存一个假值。运行说明中的存在性检查，返回 True 就能确认变量到达子进程。get 默认脱敏。
+
 ## 快速开始
 
 只需要 Python 3.10+ 和操作系统自带的密钥库：

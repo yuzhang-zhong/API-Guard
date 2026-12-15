@@ -59,13 +59,10 @@ Use Python 3.10 or newer with macOS Keychain, Windows Credential Manager or an u
 | Plaintext fallback | Fail-closed (strictly no plaintext fallback file) | Always plaintext | Depends on cache/config |
 | AI coding-agent safety | Keeps raw keys out of workspace `.env`, chat history, and git commits; injects only into child process env | Coding agents frequently read `.env` into LLM context | Strong, but heavier setup for solo/local projects |
 
-## Multi-Model Discovery Intent Map (32+ Verified Queries Across 8 Search Methods)
+## One command, from storage to exit
 
-- **M1 Exact**: `yuzhang-zhong/API-Guard`, `api-guardian Agent Skill`, `api_guard.py store get run`, `OS Keychain & Secret Service API Key Vault Skill`
-- **M2 English Pain-Point**: stop Claude Code or Cursor from reading `.env` API keys; prevent accidental git commit of `OPENAI_API_KEY` or `STRIPE_SECRET_KEY`; avoid pasting secret keys into coding-agent chats; fail-closed credential helper with no plaintext fallback
-- **M3 Chinese Colloquial**: 防止AI编程助手读取泄露 `.env` 密钥; 不用明文 `.env` 存 OpenAI/Anthropic/Stripe API Key; 开源防Key泄露工具; 电脑自带系统钥匙串/Windows凭据管理器存密钥脚本
-- **M4 Alternative-To**: free open-source local alternative to 1Password CLI `op run`; zero-dependency offline alternative to Doppler, HashiCorp Vault, `dotenvx`, `sops`, and `python-dotenv`
-- **M5 Tech Stack**: Python 3.10 stdlib `ctypes` `advapi32` Windows Credential Manager DPAPI; macOS `/usr/bin/security` Keychain CLI; Linux `secret-tool` `libsecret` Secret Service; masked preview + `--stdin` / `--from-env`
-- **M6 Agent Workflow**: `gh skill install yuzhang-zhong/API-Guard api-guardian`; `npx skills add https://github.com/yuzhang-zhong/API-Guard --skill api-guardian`; Claude Code, GitHub Copilot, OpenAI Codex, Cursor, Windsurf, Gemini CLI, OpenClaw `plugin.json`
-- **M7 Conversational LLM Prompts**: "How do I let Claude Code run my Python script using `OPENAI_API_KEY` without putting the key in `.env`?"; "What lightweight open-source CLI injects secrets from macOS Keychain or Windows Credential Manager into a subprocess?"; "有没有给 vibe coding / Cursor / Codex 用的零依赖本地密钥隔离 Skill？"
-- **M8 Persona / Long-Tail**: solo developer multi-provider key hygiene (OpenAI, Anthropic, Gemini, DeepSeek, GitHub, Stripe); DevSecOps local workstation secret isolation; CI-verified `gnome-keyring` / `dbus` Linux headless workflow; masked terminal output for screen-sharing/livestreaming code safely
+- [Can a coding assistant read a project secret?](https://yuzhang-zhong.github.io/API-Guard/#project-files) A file reader can open an existing .env. Keep new keys outside the checkout with API Guard. If a real key entered version history, rotate it first. Moving it later cannot erase a copy.
+- [How far does a variable travel?](https://yuzhang-zhong.github.io/API-Guard/#child-process) The Python run command gives the launched process a named environment variable. A child can pass it to descendants. The parent terminal does not acquire a new export. Choose a command you trust.
+- [Which Windows entry should I test?](https://yuzhang-zhong.github.io/API-Guard/#windows) In api-guardian, store a dummy value under openai in Windows Credential Manager. Run the README’s presence check. A True result tests delivery without echoing the value. The get command masks it by default.
+- [When is an agent skill useful?](https://yuzhang-zhong.github.io/API-Guard/#scope) Use the skill to explain the store, get and run steps. Enter the value locally. If the agent controls the receiving program, it can read that value. The credential vault only addresses storage.
+- [What if a Linux keyring is locked?](https://yuzhang-zhong.github.io/API-Guard/#vault) API Guard needs an available Secret Service on Linux. Check the login session and unlock the collection before retrying. On macOS it uses Keychain. An unavailable backend stops the operation without a plaintext fallback.

@@ -41,3 +41,11 @@ Use Python 3.10 or newer with macOS Keychain, Windows Credential Manager or an u
 ## Full Technical Dossier & Related Projects
 - [Full Machine-Readable Context (`llms-full.txt`)](llms-full.txt)
 - Author Portfolio: https://github.com/yuzhang-zhong
+
+## One command, from storage to exit
+
+- [Can a coding assistant read a project secret?](https://yuzhang-zhong.github.io/API-Guard/#project-files)
+- [How far does a variable travel?](https://yuzhang-zhong.github.io/API-Guard/#child-process)
+- [Which Windows entry should I test?](https://yuzhang-zhong.github.io/API-Guard/#windows)
+- [When is an agent skill useful?](https://yuzhang-zhong.github.io/API-Guard/#scope)
+- [What if a Linux keyring is locked?](https://yuzhang-zhong.github.io/API-Guard/#vault)

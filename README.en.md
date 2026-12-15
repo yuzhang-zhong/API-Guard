@@ -23,6 +23,8 @@ API Guard gives each credential a simple local name such as `openai` or `stripe-
 
 [How can one command use an API key without a project .env file?](https://yuzhang-zhong.github.io/API-Guard/) The example checks whether a child received the variable without printing its value.
 
+[Which Windows entry should I test?](https://yuzhang-zhong.github.io/API-Guard/#windows) In api-guardian, store a dummy value under openai in Windows Credential Manager. Run the README’s presence check. A True result tests delivery without echoing the value. The get command masks it by default.
+
 <a id="快速开始"></a>
 ## Quick start
 
