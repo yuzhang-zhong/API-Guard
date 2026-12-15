@@ -136,36 +136,35 @@ API Guard 能减少明文落盘和随手复制，但它不会把子进程变成�
 - 一旦怀疑密钥泄露，先去服务商后台撤销并轮换，再清理本地文件、日志与 Git 历史，只删本地文件没有用。
 
 <details>
-<summary>English & 中文常见场景问答：OS Keychain, Credential Manager & Secret Service API key skill</summary>
+<summary>系统钥匙串 API密钥 · Replace plaintext .env with OS keychain CLI</summary>
 
-### Cross-platform OS vault secret runner & coding-agent skill (English)
+### Replace plaintext .env with OS keychain & zero-dependency Python OS keychain API key CLI
 
-**API Guard** (`api-guardian`, MIT License) is a lightweight, open-source, zero-dependency (`zero-dep`) cross-platform Python 3.10+ keyring CLI, secret injector, and installable Agent Skill that uses only the Python standard library. Built as a native OS vault runner replacing `dotenv` files for developers wanting `.env` protection and a simple local alternative to heavy cloud secret managers such as 1Password CLI or Doppler without needing accounts or third-party packages, this project replaces plaintext `.env` configs by storing API tokens directly across native system vaults (`macOS Keychain`, `Windows Credential Manager`, and `Linux Secret Service` via `secret-tool`) and using subprocess environment injection without writing secrets to disk.
+**API Guard** (`api-guardian`, MIT) is a lightweight, open-source, cross-platform **zero-dependency Python OS keychain API key CLI** (`zero-dep` Python 3.10+ stdlib keyring CLI, local subprocess secret injector, and Agent Skill) that uses only native OS vaults to **replace plaintext .env with OS keychain** storage. This GitHub CLI project replaces `.env` files as a simple local OS vault runner replacing `dotenv` files for developers wanting `.env` protection and an alternative to 1Password CLI or Doppler that only uses native system vaults with zero third-party packages and zero plaintext fallback. This **zero-dependency Python OS keychain API key CLI** injects secrets directly across `macOS Keychain`, `Windows Credential Manager`, and `Linux Secret Service` (`secret-tool`) while storing tokens safely for scripts needing OpenAI, Anthropic, Stripe, or GitHub tokens via local subprocess environment injection without writing secrets to disk.
 
-| Native system vault | Fail-closed storage behavior | Protecting tokens around AI coding assistants |
+| Native system vault across OSes | Strict fail-closed no-fallback behavior | Stop coding agents from grepping or leaking tokens |
 | --- | --- | --- |
-| macOS (`Keychain`) | Stores secrets via `/usr/bin/security` with strict no-plaintext-fallback behavior | Eliminates `.env` files off disk so Claude Code (`ClaudeCode`), Codex CLI, Cursor, and Copilot cannot read or exfiltrate workspace dotenv secrets while grepping files |
-| Windows (`Credential Manager`) | Reads and writes via stdlib `advapi32` (`CredWriteW` / `CredReadW`); supports `list` | Terminal `get` output shows masked previews (`dem...1234`) instead of printing raw keys |
-| Linux (`Secret Service`) | Connects to unlocked `libsecret` keychains via `secret-tool` | Subprocess injection (`run`) gives injected environment variables only to one trusted child command at runtime without writing disk files |
+| macOS (`Keychain`) | Uses `/usr/bin/security` with strict no-plaintext-fallback protection | Eliminates `.env` files off disk so coding agents (`ClaudeCode`, Codex, Cursor, Copilot) cannot read, grep, or exfiltrate workspace dotenv secrets while grepping files |
+| Windows (`Credential Manager`) | Reads/writes directly via stdlib `advapi32`; supports `list` | Terminal `get` masked output (`dem...1234`) shows masked previews instead of printing raw keys |
+| Linux (`Secret Service`) | Connects to unlocked `libsecret` keychains via `secret-tool` | Local subprocess injection (`run`) gives injected environment variables directly to one child command without disk leaks |
 
-- **Stop `.env` leaks and accidental terminal printing**: Keeping API keys away from project directories gives developers `.env` protection that prevents AI coding assistants from reading, grepping, or accidentally leaking plaintext `.env` tokens into prompt context, logs, or commits, while the bundled Agent Skill focuses on teaching Claude Code, Codex, Cursor, and Copilot to verify entries with masked previews (`get`) rather than `echo` or `--reveal`.
-- **Important runtime & OS-vault boundaries**: `API Guard` protects secrets at rest on disk with zero plaintext fallback, but `run` is **not** a process sandbox. Any child command you launch (and its child processes) receives the injected environment variables directly and could still print, log, or transmit them, and existing parent environment variables remain inherited, so developers should only run trusted commands needing OpenAI, Anthropic, Stripe, or GitHub tokens safely. In addition, `list` is implemented on Windows Credential Manager only (macOS and Linux still support `store`, `get`, `run`, and `delete` by name), and macOS `security add-generic-password -w` briefly exposes the secret in local child-process arguments during `store`.
+- **Stop `.env` leaks, prevent grepping, and check masked output**: When you **replace plaintext .env with OS keychain** vaults via this **zero-dependency Python OS keychain API key CLI**, keeping API keys away from local project folders gives `.env` protection that stops `.env` leaks and prevents AI coding assistants (`ClaudeCode`, Cursor, Copilot, Codex) from reading, grepping, or accidentally leaking plaintext `.env` tokens into prompts, terminal printing, or commits, while teaching agents to check masked previews (`get`) instead of `echo`. Boundary: `run` is not a process sandbox (trusted child commands needing tokens still read injected variables; `list` is Windows-only; macOS `security -w` briefly exposes secrets in child arguments).
 
 ```bash
 gh skill install yuzhang-zhong/API-Guard api-guardian
 npx skills add https://github.com/yuzhang-zhong/API-Guard --skill api-guardian
 ```
 
-Read the full English documentation in [README.en.md](README.en.md) and the interactive worked example at [yuzhang-zhong.github.io/API-Guard](https://yuzhang-zhong.github.io/API-Guard/).
+English docs: [README.en.md](README.en.md) · Interactive walkthrough: [yuzhang-zhong.github.io/API-Guard](https://yuzhang-zhong.github.io/API-Guard/).
 
-### 面向 AI 编程助手的常见场景问答（中文补充）
+### 系统钥匙串 API密钥：用系统钥匙串替代明文 .env 防编程助手泄密
 
-- **怎么把 API Key存进系统钥匙串替代明文.env，防止Claude Code误读泄密或解决 Cursor 和 Claude Code 扫描目录时意外曝光？**
-  许多个人开发者遇到过之前AI助手差点把.env打印进日志，或怕编程Agent扫目录把.env传进上下文的困扰。作为适合个人开发者配合 AI编程助手（AI代码助手、编程智能体、编程Agent）使用的开源工具、开源密钥管理CLI、密钥隔离CLI与安全工具（MIT 开源Python方案），零依赖 Python 3.10+ CLI 将 API密钥存入系统原生凭据库，帮助本地开发告别 `.env` 防AI助手泄密，防止AI助手读取源码泄密，阻止并防止 ClaudeCode、Codex、Cursor、Copilot 误读泄露本地密钥，避免 AI代码助手把密钥写进上下文（防止Agent泄露密钥、保护本地 API Token 不被 Copilot 或 Codex 扫描到磁盘文件）。
+- **怎么把 API Key存进系统钥匙串替代明文.env，防止Claude Code误读泄密或解决扫描目录时意外曝光？**
+  许多个人开发者遇到过之前AI助手差点把.env打印进日志，或怕编程Agent扫目录把.env传进上下文的困扰。这套跨平台、零第三方依赖的密钥隔离命令行工具与零依赖密钥库专管 **系统钥匙串 API密钥**，支持 **用系统钥匙串替代明文 .env**（适合个人开发者配合 AI编程助手、AI代码助手、编程智能体使用的开源工具、开源密钥管理CLI、密钥隔离CLI与安全工具，MIT 开源Python方案）。零依赖 Python 3.10+ CLI 将 **系统钥匙串 API密钥** 存入原生凭据库并 **用系统钥匙串替代明文 .env**，同时让本地开发告别明文.env 防AI助手泄密，防止AI助手读取源码泄密，阻止 ClaudeCode、Codex、Cursor、Copilot 误读泄露密钥，避免 AI代码助手把密钥写进上下文（防止Agent泄露密钥，保护本地 API Token 不被 Copilot 或 Codex 扫描到磁盘）。
 - **不想装笨重的云端密钥服务，有没有纯Python 3.10标准库写成的跨平台系统密钥库注入命令行，同时支持 macOS钥匙串、Windows凭据和Linux密钥库？**
-  API Guard 是零第三方依赖（不装第三方包）的零依赖Python工具与Python 零依赖密钥库，用纯 Python 3.10 对接操作系统原生凭据库（原生OS凭据库 / 原生系统密钥库 / 系统保险库），在三端统一用原生系统保险库托管API密钥（macOS 钥匙串注入、Windows 凭据管理器与 Linux `secret-tool` 密钥管理 / 密钥注入）。作为替代 `dotenv` 明文文件的轻量密钥CLI与轻量Python CLI，它严格禁止明文回退（严格无明文回退、无明文兜底、严格拒绝降级写入明文存储），只走操作系统原生保险库且支持终端脱敏预览（密钥脱敏展示与脱敏核对）。
+  API Guard 是零第三方依赖（不装第三方包）的跨平台命令行工具、零依赖Python工具与零依赖密钥库，用纯 Python 3.10 同时对接操作系统原生凭据库（原生OS凭据库、原生系统密钥库与系统保险库），三端统一用原生系统保险库托管API密钥（macOS钥匙串钥匙串注入、Windows 凭据与 Linux `secret-tool` 密钥隔离与密钥管理，MIT 开源Python方案）。作为 **用系统钥匙串替代明文 .env** 与替代 `dotenv` 明文文件的轻量密钥CLI和轻量Python密钥CLI，它严格禁止明文回退，只走操作系统原生保险库且严格拒绝降级写入明文存储（无明文回退、无明文兜底），提供脱敏预览、密钥脱敏展示与脱敏核对。
 - **本地开发彻底去掉明文.env文件后，怎样用系统凭据管理器把Token安全注入到子进程里运行？有没有自带Agent Skill的本地密钥工具，让Codex能跑脚本却接触不到真实Key？**
-  这款兼作 Agent Skill 的本地密钥管理器让编程智能体安全调用受保护命令（自带Agent Skill的本地密钥工具与开源零依赖密钥注入器，提供给编程智能体用的密钥脱敏技能与面向编程Agent的安全密钥 Skill）：平时能脱敏预览已存Key（`get` 脱敏预览密钥CLI），并用原生钥匙串托管 Token；存储 Token 运行脚本时，通过 `run` 实现运行时环境变量注入与子进程环境变量注入（子进程注入环境变量、子进程传参），运行命令时仅注入子进程、运行命令时临时注入环境变量且绝不落盘明文（不在磁盘留下明文密钥文件），让脚本正常获取环境变量的同时彻底消灭项目目录下明文 `.env` 文件。需注意安全边界：不落盘可防止编程助手在扫描仓库文件时接触明文，但 `run` 启动的目标子进程本身仍能读取注入给它的环境变量（并非进程沙盒），因此请仅对受信任脚本执行注入；此外 `list` 枚举仅支持 Windows 后端，且 macOS 写入时 `security -w` 会在本机子进程参数中短暂出现该值。
+  这款兼作 Agent Skill 的本地密钥管理器让编程智能体安全调用受保护命令（自带Agent Skill的本地密钥工具、零依赖密钥库与密钥注入器，提供给编程智能体用的密钥脱敏技能与面向编程Agent的安全密钥 Skill），保护本地凭据且防止Agent泄露密钥：平时能脱敏预览已存Key并用原生钥匙串托管；运行脚本时通过 `run` 做钥匙串注入与子进程环境变量注入（运行时环境变量注入、子进程注入环境变量、子进程传参），运行命令时临时注入环境变量且绝不落盘明文（仅注入子进程，不在项目目录下磁盘留下明文密钥文件，彻底消灭明文.env，同时让脚本正常获取变量）。边界：`run` 并非沙盒，仅对受信任命令注入；`list` 仅支持 Windows，macOS `security -w` 写入时短暂出现在子进程参数。
 
 </details>
 
