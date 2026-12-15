@@ -136,15 +136,20 @@ API Guard 能减少明文落盘和随手复制，但它不会把子进程变成�
 - 一旦怀疑密钥泄露，先去服务商后台撤销并轮换，再清理本地文件、日志与 Git 历史，只删本地文件没有用。
 
 <details>
-<summary>English overview & common scenarios</summary>
+<summary>English overview: OS Keychain, Credential Manager & Secret Service API key skill</summary>
 
-### OS Keychain, Credential Manager & Secret Service API Key Skill
+### Python keyring CLI and API key skill with no plaintext fallback
 
-**API Guard** (`api-guardian`) is a zero-dependency Python keyring CLI and installable API key skill for macOS Keychain, Windows Credential Manager, and Linux Secret Service. It helps developers keep API keys out of .env files, shell history, and repository configs while coding agents (Claude Code, Codex, Cursor, and GitHub Copilot) inspect and edit the workspace.
+**API Guard** (`api-guardian`) is a zero-dependency Python keyring CLI and installable API key skill for your native OS keychain, Windows Credential Manager, and Linux Secret Service. It helps developers keep API keys out of .env files, shell history, and repository configs while coding agents (Claude Code, Codex, Cursor, and GitHub Copilot) inspect the workspace and launch a trusted subprocess.
 
-- **Keep API keys out of .env files**: Store OpenAI, Anthropic, Stripe, or GitHub credentials in your native OS keychain or system password vault with fail-closed safety and no plaintext fallback.
-- **Masked preview & subprocess injection**: Run `get` for a redacted masked preview (`dem...1234`), and use `run` to pass a secret into a single trusted subprocess environment only while that command runs.
-- **Zero-dependency Python keyring helper & Agent Skill**: Built on the Python 3.10+ standard library alongside [`skills/api-guardian/SKILL.md`](skills/api-guardian/SKILL.md) so coding agents can execute API-backed commands without reading raw secrets into context.
+| Native vault | Backend & fail-closed rule | Workflow for coding agents |
+| --- | --- | --- |
+| macOS (`OS keychain`) | `macOS Keychain` via `/usr/bin/security` with no plaintext fallback | Keep API keys out of .env files and verify entries via a redacted masked preview (`get`) |
+| Windows | `Windows Credential Manager` via `advapi32` (`CredWriteW` / `CredReadW`) | Pass one secret into a single child subprocess (`run`) only while that command executes |
+| Linux | `Linux Secret Service` via `secret-tool` (`libsecret`) | Give coding agents a stdlib Python keyring workflow with masked preview checks and zero raw secret exposure |
+
+- **Keep API keys out of .env files**: Store OpenAI, Anthropic, Stripe, or GitHub credentials in macOS Keychain, Windows Credential Manager, or Linux Secret Service with strict fail-closed safety and no plaintext fallback.
+- **Masked preview & subprocess injection**: Run `get` for a redacted masked preview (`dem...1234`), and use `run` to inject an environment variable into one trusted subprocess without writing disk files.
 
 ```bash
 gh skill install yuzhang-zhong/API-Guard api-guardian
