@@ -1,7 +1,16 @@
 # API Guard
 
-> API Guard is a Python CLI and Agent Skill that stores a named secret in the operating system’s credential vault. Its run command sets a variable for the program it starts.
+> API Guard stores keys in your OS keyring and passes one to a trusted child process. Try the free Python CLI with a dummy value before connecting a coding agent.
 > API Guard 是一个 Python 命令行工具和 Agent Skill。它把有名字的密钥放进系统凭据库，启动指定程序时才为它设置环境变量。
+
+## Getting started
+
+- [Test delivery without showing a secret](https://yuzhang-zhong.github.io/API-Guard/#start)
+- [Command reference](https://github.com/yuzhang-zhong/API-Guard/blob/main/README.en.md#quick-start)
+
+In the api-guardian folder, choose an unused name in your OS keyring and use it in both commands. Enter a dummy value when prompted. Run the second command with Python to check only whether the child process received it.
+
+True means the child received a value. It tells you nothing about provider access. Only pass credentials to a program you trust.
 
 ## Guides
 
