@@ -5,8 +5,8 @@
 
 ## Guides
 
-- [How can one command use an API key without a project .env file?](https://yuzhang-zhong.github.io/API-Guard/en/)
-- [如何只给一条命令传入 API 密钥，项目里不留 .env？](https://yuzhang-zhong.github.io/API-Guard/)
+- [How can one command use an API key without a project .env file?](https://yuzhang-zhong.github.io/API-Guard/)
+- [如何只给一条命令传入 API 密钥，项目里不留 .env？](https://yuzhang-zhong.github.io/API-Guard/zh/)
 - [GitHub README](https://github.com/yuzhang-zhong/API-Guard#readme)
 
 ## Sources
