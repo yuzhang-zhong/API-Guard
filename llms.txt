@@ -15,3 +15,11 @@
 - [Check the credential tests](https://github.com/yuzhang-zhong/API-Guard/blob/220a8cae62df5c1e57c1b837bf871004eebc5075/tests/test_api_guard.py)
 
 Use Python 3.10 or newer with macOS Keychain, Windows Credential Manager or an unlocked Linux Secret Service.
+
+## One command, from storage to exit
+
+- [Can a coding assistant read a project secret?](https://yuzhang-zhong.github.io/API-Guard/#project-files)
+- [How far does a variable travel?](https://yuzhang-zhong.github.io/API-Guard/#child-process)
+- [Which Windows entry should I test?](https://yuzhang-zhong.github.io/API-Guard/#windows)
+- [When is an agent skill useful?](https://yuzhang-zhong.github.io/API-Guard/#scope)
+- [What if a Linux keyring is locked?](https://yuzhang-zhong.github.io/API-Guard/#vault)
