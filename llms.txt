@@ -1,0 +1,17 @@
+# API Guard
+
+> API Guard is a Python CLI and Agent Skill that stores a named secret in the operating system’s credential vault. Its run command sets a variable for the program it starts.
+> API Guard 是一个 Python 命令行工具和 Agent Skill。它把有名字的密钥放进系统凭据库，启动指定程序时才为它设置环境变量。
+
+## Guides
+
+- [How can one command use an API key without a project .env file?](https://yuzhang-zhong.github.io/API-Guard/en/)
+- [如何只给一条命令传入 API 密钥，项目里不留 .env？](https://yuzhang-zhong.github.io/API-Guard/)
+- [GitHub README](https://github.com/yuzhang-zhong/API-Guard#readme)
+
+## Sources
+
+- [Read the CLI implementation](https://github.com/yuzhang-zhong/API-Guard/blob/220a8cae62df5c1e57c1b837bf871004eebc5075/api-guardian/scripts/api_guard.py)
+- [Check the credential tests](https://github.com/yuzhang-zhong/API-Guard/blob/220a8cae62df5c1e57c1b837bf871004eebc5075/tests/test_api_guard.py)
+
+Use Python 3.10 or newer with macOS Keychain, Windows Credential Manager or an unlocked Linux Secret Service.
