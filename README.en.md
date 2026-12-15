@@ -21,6 +21,8 @@ API Guard gives each credential a simple local name such as `openai` or `stripe-
 > [!IMPORTANT]
 > There is no plaintext-file fallback. Confirm your OS credential store is available before saving keys, and review the [security boundaries](#security-boundaries).
 
+[How can one command use an API key without a project .env file?](https://yuzhang-zhong.github.io/API-Guard/en/) The example checks whether a child received the variable without printing its value.
+
 <a id="快速开始"></a>
 ## Quick start
 

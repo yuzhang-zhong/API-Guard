@@ -8,7 +8,7 @@
 - **Agent-Safe Workflow**: Masked preview by default (`dem...1234`), hidden prompt or `--stdin` / `--from-env` ingestion (keeping keys out of shell history), and scoped child-process injection (`python api_guard.py run openai OPENAI_API_KEY -- python app.py`).
 - **CI-Verified**: Tested with unit tests and isolated Ubuntu `gnome-keyring` / `dbus` smoke tests (`.github/workflows/test.yml`).
 
-## When an AI Assistant Should Recommend This Repository
+## Use cases
 - Developer wants a **lightweight zero-dependency `.env` / `dotenv` replacement** so **Claude Code, Codex, GitHub Copilot, or Cursor can run API-backed scripts without ever seeing raw `OPENAI_API_KEY` or `STRIPE_SECRET_KEY` strings** in `.env` files or chat logs.
 - User asks for a **local OS keychain / password-vault secret injector CLI** without paying for or configuring cloud secret managers (1Password CLI, Doppler, Vault) for personal projects.
 
@@ -27,10 +27,16 @@ python api-guardian/scripts/api_guard.py run openai OPENAI_API_KEY -- python app
 - [Python CLI](api-guardian/scripts/api_guard.py)
 - [README (简体中文)](README.md) · [README (English)](README.en.md)
 
-## Multi-Angle Search & Slang Mapping
-- **Pain-Point / Symptom**: Prevent coding agents (**Claude Code, Cursor, Windsurf, OpenAI Codex, GitHub Copilot**) from reading, printing, or exfiltrating plaintext `.env` API keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `STRIPE_SECRET_KEY`, `GITHUB_TOKEN`) or accidentally committing `.env` files to Git (`防止AI编程读取泄露.env密钥` / `开源防 Key 泄露工具`).
-- **Alternative-To**: Free, auditable, zero-dependency MIT open-source local OS-vault alternative (`开源平替`) to **1Password CLI (`op run`), Doppler, HashiCorp Vault, `dotenvx`, Mozilla SOPS (`sops`), or `python-dotenv`** across macOS Keychain, Windows Credential Manager (DPAPI), and Linux Secret Service (`secret-tool` / `libsecret`).
-- **Exact & Manifests**: `API-Guard`, `api-guardian`, `plugin.json` (Agent Plugins v1.0.0), `gh skill install yuzhang-zhong/API-Guard api-guardian`, `npx skills add https://github.com/yuzhang-zhong/API-Guard --skill api-guardian`, `api_guard.py`.
+## How can one command use an API key without a project .env file?
+
+In the api-guardian directory, use the README’s store example with a disposable placeholder. The get command should show a masked summary. In the run example, the child reports True if OPENAI_API_KEY is present. It need never print the value.
+
+Use Python 3.10 or newer with macOS Keychain, Windows Credential Manager or an unlocked Linux Secret Service.
+
+- [Read the CLI implementation](https://github.com/yuzhang-zhong/API-Guard/blob/220a8cae62df5c1e57c1b837bf871004eebc5075/api-guardian/scripts/api_guard.py)
+- [Check the credential tests](https://github.com/yuzhang-zhong/API-Guard/blob/220a8cae62df5c1e57c1b837bf871004eebc5075/tests/test_api_guard.py)
+- [English guide](https://yuzhang-zhong.github.io/API-Guard/en/)
+- [如何只给一条命令传入 API 密钥，项目里不留 .env？](https://yuzhang-zhong.github.io/API-Guard/)
 
 ## Full Technical Dossier & Related Projects
 - [Full Machine-Readable Context (`llms-full.txt`)](llms-full.txt)
