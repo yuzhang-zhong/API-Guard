@@ -12,20 +12,17 @@
 
 </div>
 
+<p align="center"><img src="docs/terminal-session.webp" width="100%" alt="Terminal session: API Guard stores an OpenAI key in the operating system keyring, shows only a masked preview, and passes the key to app.py while the parent shell never has it"></p>
+<p align="center"><sub>Recorded on Linux with a placeholder key.</sub></p>
+
 API keys tend to end up in project `.env` files, scratch notes, or shell history. Once a key sits in plaintext inside a repo, it is easy for a human to commit it by mistake, or for a coding assistant (Claude Code, Codex, Cursor, Copilot) to read it into context while inspecting files.
 
 API Guard gives each credential a simple local name such as `openai` or `stripe-test` and stores it in the password vault built into your operating system. Routine checks return only a masked preview, and `run` injects the real value into a child process environment only for that invocation, without writing plaintext files to disk.
-
-**Why this matters now:** in December 2026, attackers used a Vite dev-server flaw (CVE-2026-140097, CVSS 9.1) to collect Claude Code, Codex and Gemini CLI logins from developer machines, then took project `.env` files and cloud keys ([CSO Online](https://csoonline.com/article/4260355/hackers-exploit-vite-flaw-to-steal-claude-code-codex-and-antigravity-credentials.html)). Plaintext `.env` files are the first place this kind of attack looks, so keeping keys in the OS vault leaves one less easy target. The same attack also read the Claude Code item from the macOS Keychain, which shows a keychain cannot stop code that already runs as you. Update Vite to a fixed release and rotate any key that may have been exposed.
-
-<a href="docs/credential-flow.svg"><img src="docs/credential-flow.svg" width="610" alt="Credential flow: hidden input goes to the OS vault, then run injects the credential into a trusted subprocess environment" /></a>
 
 > [!IMPORTANT]
 > There is no plaintext-file fallback. Confirm your OS credential store is available before saving keys, and review the [security boundaries](#security-boundaries).
 
 [See how a key reaches one process](https://yuzhang-zhong.github.io/API-Guard/#exhibit) · [Run a dummy-key check](https://yuzhang-zhong.github.io/API-Guard/#start)
-
-[Which Windows entry should I test?](https://yuzhang-zhong.github.io/API-Guard/#windows) In api-guardian, store a dummy value under openai in Windows Credential Manager. Run the README’s presence check. A True result tests delivery without echoing the value. The get command masks it by default.
 
 <a id="快速开始"></a>
 ## Quick start
@@ -63,6 +60,8 @@ With a synthetic test value like `demo-placeholder-1234` (not a real key), `get`
 $ python scripts/api_guard.py get openai
 openai: dem...1234 (21 chars)
 ```
+
+[Which Windows entry should I test?](https://yuzhang-zhong.github.io/API-Guard/#windows) In api-guardian, store a dummy value under openai in Windows Credential Manager. Run the README’s presence check. A True result tests delivery without echoing the value. The get command masks it by default.
 
 Longer secrets show the first three characters, the last four characters, and the total length. Values of eight characters or fewer are masked entirely with asterisks. Because masked output still reveals prefix and length, avoid sharing screenshots of real credentials.
 
@@ -131,6 +130,10 @@ Keep the full `api-guardian/` directory intact when integrating with an agent, a
 
 <a id="安全边界"></a>
 ## Security boundaries
+
+<a href="docs/credential-flow.svg"><img src="docs/credential-flow.svg" width="610" alt="Credential flow: hidden input goes to the OS vault, then run injects the credential into a trusted subprocess environment" /></a>
+
+**Why this matters now:** in December 2026, attackers used a Vite dev-server flaw (CVE-2026-140097, CVSS 9.1) to collect Claude Code, Codex and Gemini CLI logins from developer machines, then took project `.env` files and cloud keys ([CSO Online](https://csoonline.com/article/4260355/hackers-exploit-vite-flaw-to-steal-claude-code-codex-and-antigravity-credentials.html)). Plaintext `.env` files are the first place this kind of attack looks, so keeping keys in the OS vault leaves one less easy target. The same attack also read the Claude Code item from the macOS Keychain, which shows a keychain cannot stop code that already runs as you. Update Vite to a fixed release and rotate any key that may have been exposed.
 
 API Guard cuts down on manual copying and plaintext files, but it does not turn child processes into a sandbox or guarantee that a secret can never leak:
 
