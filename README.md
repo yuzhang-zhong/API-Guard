@@ -16,9 +16,11 @@ API keys tend to end up in project `.env` files, scratch notes, or shell history
 
 API Guard gives each credential a simple local name such as `openai` or `stripe-test` and stores it in the password vault built into your operating system. Routine checks return only a masked preview, and `run` injects the real value into a child process environment only for that invocation, without writing plaintext files to disk.
 
-**Why this matters now:** in December 2026, attackers used a Vite dev-server flaw (CVE-2026-140097, CVSS 9.1) to collect Claude Code, Codex and Gemini CLI logins from developer machines, then took project `.env` files and cloud keys ([CSO Online](https://csoonline.com/article/4260355/hackers-exploit-vite-flaw-to-steal-claude-code-codex-and-antigravity-credentials.html)). Plaintext `.env` files are the first place this kind of attack looks, so keeping keys in the OS vault leaves one less easy target. The same attack also read the Claude Code item from the macOS Keychain, which shows a keychain cannot stop code that already runs as you. Update Vite to a fixed release and rotate any key that may have been exposed.
+<img src="docs/terminal-session.webp" width="610" alt="API Guard in a terminal: store an OpenAI API key in the OS keyring, read back a masked preview, then pass the key to app.py with run" />
 
-<a href="docs/credential-flow.svg"><img src="docs/credential-flow.svg" width="610" alt="Credential flow: hidden input goes to the OS vault, then run injects the credential into a trusted subprocess environment" /></a>
+<sub>Real output on Linux, with a placeholder key.</sub>
+
+**Why this matters now:** in December 2026, attackers used a Vite dev-server flaw (CVE-2026-140097, CVSS 9.1) to collect Claude Code, Codex and Gemini CLI logins from developer machines, then took project `.env` files and cloud keys ([The Hacker News](https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html), [CSO Online](https://csoonline.com/article/4260355/hackers-exploit-vite-flaw-to-steal-claude-code-codex-and-antigravity-credentials.html)). Plaintext `.env` files are the first place this kind of attack looks, so keeping keys in the OS vault leaves one less easy target. The same attack also read the Claude Code item from the macOS Keychain, which shows a keychain cannot stop code that already runs as you. Update Vite to a fixed release and rotate any key that may have been exposed.
 
 > [!IMPORTANT]
 > There is no plaintext-file fallback. Confirm your OS credential store is available before saving keys, and review the [security boundaries](#security-boundaries).
@@ -131,6 +133,8 @@ Keep the full `api-guardian/` directory intact when integrating with an agent, a
 
 <a id="安全边界"></a>
 ## Security boundaries
+
+<a href="docs/credential-flow.svg"><img src="docs/credential-flow.svg" width="610" alt="Credential flow: hidden input goes to the OS vault, then run injects the credential into a trusted subprocess environment" /></a>
 
 API Guard cuts down on manual copying and plaintext files, but it does not turn child processes into a sandbox or guarantee that a secret can never leak:
 

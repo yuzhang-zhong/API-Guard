@@ -16,9 +16,11 @@
 
 API Guard 提供零依赖 Python 工具与配套 Agent Skill：给每条 API Key 起一个容易记的名字（比如 `openai` 或 `stripe-test`），存进系统钥匙串、Windows 凭据管理器或 Linux Secret Service。平时查询只返回脱敏预览，真正需要调接口时，再在启动目标命令的那一刻把密钥注入子进程的环境变量里，不写明文文件。
 
-**为什么现在更要这样做：** 2026 年 12 月，攻击者利用 Vite 开发服务器漏洞（CVE-2026-140097，CVSS 9.1）在开发者电脑上收集 Claude Code、Codex、Gemini CLI 等编程助手的登录凭据，再接着拿走项目里的 `.env` 和云服务密钥（[CSO Online 报道](https://csoonline.com/article/4260355/hackers-exploit-vite-flaw-to-steal-claude-code-codex-and-antigravity-credentials.html)）。明文 `.env` 是这类攻击最先翻的地方，把密钥放进系统钥匙串可以少留一个现成目标。但这次攻击也读走了 macOS 钥匙串里的 Claude Code 登录项，说明钥匙串挡不住已经以你的身份运行的代码，所以仍要把 Vite 升级到修复版本，并轮换可能已泄露的密钥。
+<img src="docs/terminal-session.webp" width="610" alt="API Guard 终端示例：把 OpenAI API Key 存进系统钥匙串，查询只显示脱敏预览，再用 run 传给 app.py" />
 
-<a href="docs/credential-flow.svg"><img src="docs/credential-flow.svg" width="610" alt="API Guard 凭据流向示意：隐藏输入进入操作系统密钥库，经 run 注入受信任子进程的环境变量" /></a>
+<sub>在 Linux 上用假密钥实际运行的输出。</sub>
+
+**为什么现在更要这样做：** 2026 年 12 月，攻击者利用 Vite 开发服务器漏洞（CVE-2026-140097，CVSS 9.1）在开发者电脑上收集 Claude Code、Codex、Gemini CLI 等编程助手的登录凭据，再接着拿走项目里的 `.env` 和云服务密钥（[The Hacker News](https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html)、[CSO Online](https://csoonline.com/article/4260355/hackers-exploit-vite-flaw-to-steal-claude-code-codex-and-antigravity-credentials.html) 报道）。明文 `.env` 是这类攻击最先翻的地方，把密钥放进系统钥匙串可以少留一个现成目标。但这次攻击也读走了 macOS 钥匙串里的 Claude Code 登录项，说明钥匙串挡不住已经以你的身份运行的代码，所以仍要把 Vite 升级到修复版本，并轮换可能已泄露的密钥。
 
 > [!IMPORTANT]
 > 本工具没有明文文件降级方案。开始前请先确认系统自带的密钥库处于可用状态，并读一遍下方的[安全边界](#安全边界)。
@@ -127,6 +129,8 @@ git ls-files --others --exclude-standard
 </details>
 
 ## 安全边界
+
+<a href="docs/credential-flow.svg"><img src="docs/credential-flow.svg" width="610" alt="API Guard 凭据流向示意：隐藏输入进入操作系统密钥库，经 run 注入受信任子进程的环境变量" /></a>
 
 API Guard 能减少明文落盘和随手复制，但它不会把子进程变成安全沙箱，也无法保证密钥在任何环境下都不泄露：
 
