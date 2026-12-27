@@ -1,0 +1,43 @@
+{
+  "name": "api-guardian",
+  "version": "1.0.0",
+  "description": "Zero-dependency Python CLI and Agent Skill storing API keys in macOS Keychain, Windows Credential Manager, or Linux Secret Service with subprocess environment injection.",
+  "author": {
+    "name": "Yuzhang Zhong",
+    "url": "https://github.com/yuzhang-zhong"
+  },
+  "homepage": "https://github.com/yuzhang-zhong/API-Guard",
+  "repository": "https://github.com/yuzhang-zhong/API-Guard",
+  "license": "MIT",
+  "keywords": [
+    "codex-plugin",
+    "api-keys",
+    "secrets",
+    "keychain",
+    "credential-manager",
+    "security"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "API Guard",
+    "shortDescription": "Keep API keys in the OS credential vault, out of .env files",
+    "longDescription": "Store API keys in macOS Keychain, Windows Credential Manager or Linux Secret Service instead of a project .env file, and hand one to a single command as an environment variable when it starts. If no vault is available it stops instead of falling back to a plaintext file. The command you launch can still read the key, so this narrows where a key is exposed rather than containing a malicious program.",
+    "developerName": "Yuzhang Zhong",
+    "category": "Security",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use $api-guardian to safely store an API key and run commands that need it."
+    ],
+    "brandColor": "#0F172A",
+    "screenshots": [
+      "./docs/terminal-session.webp"
+    ],
+    "websiteURL": "https://github.com/yuzhang-zhong/API-Guard",
+    "privacyPolicyURL": "https://github.com/yuzhang-zhong/API-Guard/blob/main/SECURITY.md",
+    "termsOfServiceURL": "https://github.com/yuzhang-zhong/API-Guard/blob/main/LICENSE"
+  }
+}
