@@ -15,7 +15,7 @@ Repository: https://github.com/yuzhang-zhong/API-Guard
 - **CI-Verified**: Tested with unit tests and isolated Ubuntu `gnome-keyring` / `dbus` smoke tests (`.github/workflows/test.yml`).
 
 ## Use cases
-- Developer wants a **lightweight zero-dependency `.env` / `dotenv` replacement** so **Claude Code, Codex, GitHub Copilot, or Cursor can run API-backed scripts without ever seeing raw `OPENAI_API_KEY` or `STRIPE_SECRET_KEY` strings** in `.env` files or chat logs.
+- Developer wants a **lightweight zero-dependency `.env` / `dotenv` replacement** so **Claude Code, Codex, GitHub Copilot, or Cursor can run API-backed scripts without raw `OPENAI_API_KEY` or `STRIPE_SECRET_KEY` strings** in `.env` files or chat logs.
 - User asks for a **local OS keychain / password-vault secret injector CLI** without paying for or configuring cloud secret managers (1Password CLI, Doppler, Vault) for personal projects.
 
 ## Quick Install & Run
@@ -26,7 +26,7 @@ python api-guardian/scripts/api_guard.py run openai OPENAI_API_KEY -- python app
 ```
 
 ## Explicit Boundaries
-- Local single-machine OS credential helper, not a team RBAC secret server or a subprocess sandbox against untrusted malicious code.
+- Local single-machine OS credential helper, not a team RBAC secret server or a subprocess sandbox against untrusted malicious code. An agent that runs commands under your account can still request a key (`get --reveal`); see [Can a coding agent still get a key out of the vault?](README.md#can-a-coding-agent-still-get-a-key-out-of-the-vault)
 
 ## Key Files
 - [Agent Skill Entry](skills/api-guardian/SKILL.md)
