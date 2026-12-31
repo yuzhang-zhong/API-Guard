@@ -20,6 +20,7 @@ API Guard is a Markdown skill plus one Python script, `skills/api-guardian/scrip
 ## Limits
 
 - The command you start with `run`, and anything that command starts, can read the key. API Guard narrows where a key sits; it does not contain a malicious program.
+- A coding agent or any other program that runs commands under your account can ask the vault for a key, for example with `get <name> --reveal`. To prevent that, run the agent somewhere that can't reach your vault.
 - On macOS, `store` hands the key to `/usr/bin/security` as a command-line argument, so another process running as you could see it in the process list for that moment.
 - On Linux the key is read by `secret-tool` from stdin and is not put on the command line.
 - If you ask your coding agent to store a key by pasting it into the chat, the key is in the agent's context and goes wherever that context goes. Typing it at the hidden prompt keeps it out of the chat.

@@ -141,9 +141,19 @@ API Guard cuts down on manual copying and plaintext files, but it does not turn 
 - Storage protection depends on your operating system. This is a local utility, not a team secrets service with approvals, remote sync, or central audit logs.
 - Run only commands you trust. Child processes and their descendants can read the injected environment variable and can still print, log, or transmit it. Other inherited environment variables remain intact.
 - The macOS backend writes through `security add-generic-password -w`, so the secret briefly appears in internal subprocess arguments. Hidden input does not eliminate that exposure.
-- Refusing plaintext fallbacks does not defend against a compromised account, host, or running process. Keep provider scopes minimal and rotate keys regularly.
 - An empty `list` does not mean no keys are stored. macOS and Linux do not implement enumeration yet, though known names can still be read or deleted.
 - If a key leaks, rotate and revoke it at the provider first, then scrub local files, logs, and Git history. Deleting a local file alone is not enough.
+
+### Can a coding agent still get a key out of the vault?
+
+Yes, if it can run commands under your account. API Guard keeps the key out of project files and masks it in normal output, so an agent that searches your code won't come across it. But the vault opens for your account, and the agent is using your account. It could run `get openai --reveal`, or use `run` to start a command that prints the variable. Malware running as you can do the same.
+
+GitGuardian made the same point about AWS's new credential daemon in December 2026: [without a sandbox, an agent running as you can still ask for credentials](https://blog.gitguardian.com/what-the-aws-credential-daemon-means-for-ai-agent-secrets/).
+
+Two things limit the damage:
+
+- Run the agent in a container, a virtual machine or a separate OS account that can't reach your vault, and start the commands that need the key yourself.
+- Store a key with narrow permissions and a low spending limit, and rotate it regularly.
 
 ## Related projects
 
